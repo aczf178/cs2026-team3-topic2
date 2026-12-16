@@ -1,4 +1,4 @@
-Main question - how difficult is it to predict the arrival of earthquake?
+~Main question - how difficult is it to predict the arrival of earthquake?
 
 3 perspectives:
 1. change in depths- more shallow more intense/precise?
@@ -11,6 +11,7 @@ Main question - how difficult is it to predict the arrival of earthquake?
 #Cleanse data for a global start
 #Output cleanse dataset
 
+https://earthquake.usgs.gov/data/comcat/data-eventterms.php
 #	Column Name	What It Represents	Units / Typical Values
 1	time	Date and time when the earthquake occurred	ISO 8601 timestamp in UTC
 2	latitude	Geographic latitude of the epicenter (positive = North)	Decimal degrees (24 to 46 in your query)
@@ -39,5 +40,5 @@ Main question - how difficult is it to predict the arrival of earthquake?
 Log
 1. Added git.ignore to ignore .venv and .vscode, so it won't merge into the main branch
 3. Use AI to explain column names
-2. Clenase data
+2. Cleanse data
 
