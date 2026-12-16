@@ -4,6 +4,7 @@ Data Cleansing
 
 # Import python packages
 import pandas as pd
+import matplotlib.pyplot as plt
 
 # Read the csv
 df = pd.read_csv("data.csv") #from lecture note
@@ -150,6 +151,51 @@ df.shape #(15494, 19) reduced from (16787, 17)
 #Remove the country column, since we only have earthquakes in Japan now
 df = df.drop(columns=['country'])
 
+# There are depth error and magnitude error columns
+# First problem is that unsure about the error is positive or negative
+# And how big is the error
+# Now let's work out the percentage of error
+df['depth_error_pct'] = (df['depthError'] / df['depth'] * 100).round(0)
+df['depth_error_pct'].describe()
+'''
+count    11442.000000
+mean        32.812708
+std        116.577763
+min          0.000000
+25%         10.000000
+50%         18.000000
+75%         24.000000
+max       7671.000000
+'''
+# Check the number of error percentage that is above 10%
+df['depth_error_pct'].gt(10).sum() #np.int64(8451)
+#There are 8451 rows with errors greater 10%, let's check the proportion
+df['depth_error_pct'].gt(10).sum()/len(df)
+#np.float64(0.545436943332903), which is over 50% of the data has over 10% of depth error
+#So we can't simply remove it
+
+# Now what about 100% error percentage
+df['depth_error_pct'].gt(100).sum()/len(df) #np.float64(0.040015489867045305)
+# 4% of data has higher than 100% depth error
+# so we could remove these
+# add caveat so that we know the rest of depth data still consist errors
+
+df = df[df['depth_error_pct'].le(100) | df['depth_error_pct'].isna()]
+len(df) #14874 rows
+
+# Now do the same for magnitude error
+df['mag_error_pct'] = (df['magError'] / df['mag'] * 100).round(0)
+df['mag_error_pct'].describe()
+
+# As the error rate for magnitude is not too off, I will remove the mag error percentage greater than 10%
+df = df[df['mag_error_pct'].le(10) | df['mag_error_pct'].isna()]
+len(df) #14868 rows
+
+'''
+The statistical uncertainty (± radius) of the epicenter calculation
+meaning the true rupture location is estimated to be within 6.4 km of the reported latitude and longitude.
+'''
+
 #Output the cleansed data to a new csv file for further analysis
 #Used AI
-df.to_csv("cleansed_data.csv", index=False)
+#df.to_csv("cleansed_data.csv", index=False)
