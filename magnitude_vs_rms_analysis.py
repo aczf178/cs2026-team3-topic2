@@ -1,6 +1,7 @@
 # Import python packages
 import pandas as pd
 import matplotlib.pyplot as plt
+import numpy as np
 
 # Read in the cleansed data
 df = pd.read_csv("cleansed_data.csv")
@@ -133,15 +134,87 @@ for ax, column in zip(axes.flat, features):
 fig.tight_layout()
 plt.show()
 
-#There isn't a positive relationship for any features, so it's hard to conclude anything
+'''
+The less number of station used to determine locations, the higher the rms range
+The less number of stations used to determine the magnitude, the higher the rms range
+The closer the station, the higher the rms range
+'''
 
-# Location of the earthquake?
-# Extract the city out, extract all the words after 'of', if there are no of then keep the entire word
-df["city"] = df["location"].str.replace(r"^.*?\bof\b\s*", "", regex=True)
+# Finally let's do a barcharts for number of earthquakes in each year
+earthquake_count_by_year = (
+    df.dropna(subset=["yr"])
+      .groupby("yr")
+      .size()
+      .reset_index(name="earthquake_count")
+      .sort_values("yr")
+)
 
-unusual_cities = df.loc[
-    df["city"].str.contains(r"[^A-Za-z\s]", na=False),
-    "city"
-].unique()
+years = earthquake_count_by_year["yr"].to_numpy()
+counts = earthquake_count_by_year["earthquake_count"].to_numpy()
+trend = np.polyval(np.polyfit(years, counts, 1), years)
 
-print(unusual_cities)
+plt.figure(figsize=(10, 6))
+plt.bar(years, counts, label="Earthquake count")
+plt.plot(years, trend, color="red", linewidth=2, label="Linear trend")
+plt.xlabel("Year")
+plt.ylabel("Number of Earthquakes")
+plt.title("Earthquakes per Year")
+plt.legend()
+plt.grid(axis="y", alpha=0.3)
+plt.tight_layout()
+plt.show()
+
+#Map
+location_df = pd.read_csv("cleansed_data.csv").dropna(
+    subset=["longitude", "latitude"]
+)
+
+plt.figure(figsize=(8, 8))
+plt.scatter(
+    location_df["longitude"],
+    location_df["latitude"],
+    s=8,
+    alpha=0.5
+)
+plt.xlabel("Longitude")
+plt.ylabel("Latitude")
+plt.title("Earthquake Locations")
+plt.axis("equal")
+plt.grid(alpha=0.3)
+plt.tight_layout()
+plt.show()
+
+import cartopy.crs as ccrs
+import cartopy.feature as cfeature
+
+fig = plt.figure(figsize=(8, 8))
+ax = plt.axes(projection=ccrs.PlateCarree())
+ax.set_extent([122, 154, 24, 46], crs=ccrs.PlateCarree())
+
+ax.add_feature(cfeature.LAND, facecolor="#f2f2f2")
+ax.add_feature(cfeature.OCEAN, facecolor="#e8f4fa")
+
+heatmap = ax.hist2d(
+    location_df["longitude"],
+    location_df["latitude"],
+    bins=100,
+    cmap="coolwarm",
+    cmin=1,
+    alpha=0.75,
+    transform=ccrs.PlateCarree()
+)
+
+ax.coastlines()
+ax.add_feature(cfeature.BORDERS, linestyle=":")
+fig.colorbar(heatmap[3], ax=ax, label="Number of Earthquakes")
+ax.set_title("Earthquake Location Heatmap")
+plt.tight_layout()
+plt.show()
+
+'''
+The map actually shows that the center of earthquakes are not in Japan, are actually from oceans
+nearby. 
+Map first
+Scatter plots
+
+'''
