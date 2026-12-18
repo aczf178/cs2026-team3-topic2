@@ -2,13 +2,18 @@
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
+from pathlib import Path
+
+# Folder of this script (outputs go here); shared data is in the repository root
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
 
 # Settings
 WINDOW_SIZE_KM = 10   # width of each distance window (km)
 RANDOM_STATE = 42     # fixed seed so the resampling is reproducible
 
 # Read in the cleansed data
-df = pd.read_csv("cleansed_data.csv")
+df = pd.read_csv(ROOT / "cleansed_data.csv")
 
 # Extract the km column and store it in the variable distance
 distance = df["km"]
@@ -39,7 +44,7 @@ def plot_counts(counts, title, filename, color):
     ax.set_title(title)
     ax.set_xlim(edges[0], edges[-1])
     ax.grid(True, axis="y", alpha=0.3)
-    fig.savefig(filename, dpi=300)
+    fig.savefig(HERE / filename, dpi=300)
     plt.close(fig)
 
 
@@ -51,7 +56,7 @@ print(f"\nMax: {counts_before.max()}, Min: {counts_before.min()}, "
       f"Max/Min ratio: {counts_before.max() / counts_before.min():.1f}, "
       f"Coefficient of variation: {counts_before.std() / counts_before.mean():.2f}")
 
-counts_before.rename("n_samples").to_csv("window_counts.csv", index_label="window")
+counts_before.rename("n_samples").to_csv(HERE / "window_counts.csv", index_label="window")
 plot_counts(counts_before, "Samples per distance window (before resampling)",
             "window_counts_before.png", "tab:blue")
 
@@ -70,6 +75,6 @@ print(f"\nAfter downsampling: {n_per_window} samples x {len(counts_after)} windo
       f"= {len(resampled)} events")
 
 # Save the resampled data and the check plot
-resampled.to_csv("resampled_data.csv", index=False)
+resampled.to_csv(HERE / "resampled_data.csv", index=False)
 plot_counts(counts_after, f"Samples per distance window (after downsampling to n = {n_per_window})",
             "window_counts_after.png", "tab:orange")
