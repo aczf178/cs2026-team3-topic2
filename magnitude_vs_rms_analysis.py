@@ -57,15 +57,46 @@ Also rms has a max of 1.87, which is also a lot higher than th 75th percentile.
 df = df[df["mag"] <= 8]
 df = df[df["rms"]<=1.75]
 
+#magnitude vs rms
+plot_df = df.dropna(subset=["mag", "rms"])
+
+mean_rms_by_mag = plot_df.groupby("mag")["rms"].mean()
+median_rms_by_mag = plot_df.groupby("mag")["rms"].median()
+
 plt.figure(figsize=(10, 6))
-plt.scatter(df["mag"], df["rms"], alpha=0.5, edgecolors="none")
+plt.scatter(
+    plot_df["mag"],
+    plot_df["rms"],
+    alpha=0.5,
+    edgecolors="none",
+    label="Earthquake observations",
+)
+plt.plot(
+    mean_rms_by_mag.index,
+    mean_rms_by_mag.values,
+    color="red",
+    linewidth=2,
+    marker="o",
+    markersize=4,
+    label="Mean RMS",
+)
+plt.plot(
+    median_rms_by_mag.index,
+    median_rms_by_mag.values,
+    color="blue",
+    linewidth=2,
+    marker="o",
+    markersize=4,
+    label="Median RMS",
+)
+
 plt.xlabel("Earthquake Magnitude")
 plt.ylabel("RMS Travel-Time Residual")
 plt.title("Earthquake Magnitude vs RMS Travel-Time Residual")
 plt.grid(alpha=0.3)
+plt.legend()
 plt.tight_layout()
 plt.show()
-
 '''
 rms is the root mean square of the travel-time residuals for the earthquake. It is a measure of how well the observed travel times match the predicted travel times based on the earthquake's location and origin time. 
 A lower rms value indicates a better fit between the observed and predicted travel times, while a higher rms value indicates a poorer fit.
@@ -110,6 +141,38 @@ plt.tight_layout()
 plt.show()
 # We can see using the ms method gives us a higher average rms
 
+#MagNst vs RMS
+plot_df = df.dropna(subset=["magNst", "rms"])
+
+plt.figure(figsize=(10, 6))
+plt.scatter(plot_df["magNst"], plot_df["rms"], alpha=0.5, edgecolors="none")
+
+binned = plot_df.assign(
+    x_bin=pd.cut(plot_df["magNst"], bins=20)
+).groupby("x_bin", observed=True).agg(
+    mean_magNst=("magNst", "mean"),
+    mean_rms=("rms", "mean")
+).dropna()
+
+plt.plot(
+    binned["mean_magNst"],
+    binned["mean_rms"],
+    color="red",
+    linewidth=2,
+    marker="o",
+    markersize=4,
+    label="Mean RMS trend",
+)
+
+plt.xlabel("Total number of stations used to calculate the magnitude")
+plt.ylabel("RMS Travel-Time Residual")
+plt.title("No. of stations (magnitude calculation) vs RMS Travel-Time Residual")
+plt.grid(alpha=0.3)
+plt.legend()
+plt.tight_layout()
+plt.show()
+
+
 
 
 '''
@@ -120,16 +183,57 @@ gap	Largest angle gap (in degrees) between stations around the epicenter
 '''
 # plot charts for nst vs rms, magNst vs rms, dmin vs rms, gap vs rms
 
-features = ["nst", "magNst", "dmin", "gap"]
-fig, axes = plt.subplots(2, 2, figsize=(12, 9), sharey=True)
+features = ["nst", "dmin", "gap"]
+features_name = [
+    "Total number of stations used to determine the location",
+    "Distance (in degrees) to the nearest station",
+    "Largest angle gap (in degrees) between stations around the epicenter",
+]
 
-for ax, column in zip(axes.flat, features):
+fig, axes = plt.subplots(3, 1, figsize=(5, 9), sharey=True)
+
+for ax, column, col_name in zip(axes.flat, features, features_name):
     plot_df = df.dropna(subset=[column, "rms"])
-    ax.scatter(plot_df[column], plot_df["rms"], alpha=0.5, edgecolors="none")
-    ax.set_xlabel(column)
+
+    ax.scatter(
+        plot_df[column],
+        plot_df["rms"],
+        alpha=0.5,
+        edgecolors="none",
+    )
+
+    binned = plot_df.assign(
+        x_bin=pd.cut(plot_df[column], bins=20)
+    ).groupby("x_bin", observed=True).agg(
+        mean_x=(column, "mean"),
+        mean_rms=("rms", "mean"),
+        median_rms=("rms", "median"),
+    ).dropna()
+
+    ax.plot(
+        binned["mean_x"],
+        binned["mean_rms"],
+        color="red",
+        linewidth=2,
+        marker="o",
+        markersize=4,
+        label="Mean RMS trend",
+    )
+    ax.plot(
+        binned["mean_x"],
+        binned["median_rms"],
+        color="blue",
+        linewidth=2,
+        marker="o",
+        markersize=4,
+        label="Median RMS trend",
+    )
+
+    ax.set_xlabel(col_name)
     ax.set_ylabel("RMS Travel-Time Residual")
     ax.set_title(f"{column} vs RMS")
     ax.grid(alpha=0.3)
+    ax.legend()
 
 fig.tight_layout()
 plt.show()
