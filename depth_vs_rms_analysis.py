@@ -48,7 +48,7 @@ sns.regplot(data=df[df['depth'] >= 250],
 
 plt.xlabel('Depth (km)')
 plt.ylabel('RMS (seconds)')
-
+plt.title('The depth has no influence on the error value.')
 # Add grid
 plt.grid(color='lightgrey', linestyle='-', zorder=1)
 

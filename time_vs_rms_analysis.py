@@ -34,6 +34,7 @@ sns.regplot(data=df,
 
 plt.xlabel('Time')
 plt.ylabel('RMS (seconds)')
+plt.title('The more time passes, the less is the error value')
 
 # Format X-axis as dates
 ax = plt.gca()
