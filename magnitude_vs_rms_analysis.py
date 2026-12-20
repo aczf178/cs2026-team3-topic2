@@ -20,9 +20,10 @@ magNst is the total number of stations used to calculate the magnitude
 
 # In order to understand the data I will first plot the magnitude vs RMS to see if there is any correlation between the two variables.
 # Also maginitude is a log scale, so I would like to both with log and without log
-# Used AI
+# Used AI, prompt: remove the log from the magnitude column in df
 df["delog_mag"] = 10 ** df["mag"] # remove log from magnitude
 
+# Used AI, prompt: generate python code to plot a scatter chart for df["mag"] vs df["rms"]
 fig, axes = plt.subplots(1, 2, figsize=(15, 4.5), sharey=True)
 axes[0].scatter(df["mag"], df["rms"], alpha=0.3, s=12)
 axes[0].set_title("With Log")
@@ -69,10 +70,13 @@ df.shape # (14783, 20)
 
 
 ### Analysis 1: magnitude vs rms ###
-# Used AI
+# Use AI, prompt: 
+'''generate python code to plot a scatter chart for df["mag"] vs df["rms"]. Also include
+the mean and median trend lines on chart.
+'''
 # After dropping outliers, let's see the correlation between magnitude and rms
 
-plot_df = df[["mag", "rms"]] # create a data subset to plot the data
+plot_df = df[["mag", "rms"]]
 # I would like to plot both the mean and median lines on the scatter plot
 # So if we could identify some trends if possible
 mean_rms_by_mag = plot_df.groupby("mag")["rms"].mean()
@@ -122,7 +126,7 @@ magnitude, the range of estimation is higher. But the average is stable.
 '''
 
 ### Analysis 2: magnitude calculation method vs average rms ###
-# Used AI
+# Used AI, prompt: generate python to plot a barchart of average rms group by magType
 # Let's see whether the magnitude mathod used would affect the rms
 # For categorical types, we should do a barchart
 # First calculate the average rms by magType
