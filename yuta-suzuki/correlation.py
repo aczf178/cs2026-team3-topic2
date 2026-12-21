@@ -14,7 +14,7 @@ def plot_correlation(csv_file, label, output_file):
     df = pd.read_csv(csv_file)
 
     # Extract the distance and rms columns (drop events where either is missing)
-    distance = df["km"] if "km" in df.columns else df["distance"]
+    distance = df["km"]
     data = pd.DataFrame({"distance": distance, "rms": df["rms"]}).dropna()
     distance, rms = data["distance"], data["rms"]
 
@@ -27,13 +27,14 @@ def plot_correlation(csv_file, label, output_file):
     print(f"[{label}] rms = {slope:.5f} * distance + {intercept:.3f}")
 
     # Extrapolate the line from 0 km to 400 km
-    x = np.linspace(0, 400, 100)
+    x = np.linspace(0, 300, 100)
     y = slope * x + intercept
 
     # Plot the scatter with the red line on top
     fig, ax = plt.subplots(figsize=(8, 5), layout="constrained")
-    ax.scatter(distance, rms, s=5, alpha=0.3, color="tab:blue")
-    ax.plot(x, y, color="red")
+    ax.scatter(distance, rms, s=5, alpha=0.3, color="tab:blue", label="Events")
+    ax.plot(x, y, color="red", label=f"Least-squares fit ($r^2$ = {r**2:.5f})")
+    ax.legend(loc="upper left")
 
     # Show the correlation coefficient inside the plot
     ax.text(0.97, 0.95, f"Correlation coefficient r = {r:.3f}",

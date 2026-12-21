@@ -17,20 +17,22 @@ df = pd.read_csv(ROOT / "cleansed_data.csv")
 
 # Extract the km column and store it in the variable distance
 distance = df["km"]
+print(f"min distance = {min(distance)}, max distance = {max(distance)}")
 
 # Extract the rms column and store it in the variable rms
 rms = df["rms"]
 
 # Keep only events where both distance and rms are available
-data = pd.DataFrame({"distance": distance, "rms": rms})
+data = pd.DataFrame({"km": distance, "rms": rms})
 n_total = len(data)
 data = data.dropna().reset_index(drop=True)
 print(f"Events used: {len(data)} (excluded for missing km or rms: {n_total - len(data)})")
 
 # Assign each event to a distance window, e.g. [0, 10), [10, 20), ...
-max_edge = (int(data["distance"].max()) // WINDOW_SIZE_KM + 1) * WINDOW_SIZE_KM
+max_edge = (int(data["km"].max()) // WINDOW_SIZE_KM + 1) * WINDOW_SIZE_KM
+print(f"max_edge = {max_edge}")
 edges = np.arange(0, max_edge + 1, WINDOW_SIZE_KM)
-data["window"] = pd.cut(data["distance"], bins=edges, right=False)
+data["window"] = pd.cut(data["km"], bins=edges, right=False)
 
 
 def plot_counts(counts, title, filename, color):
@@ -62,11 +64,12 @@ plot_counts(counts_before, "Samples per distance window (before resampling)",
 
 # ---- Step 2: downsample every window to the size of the smallest window ----
 # Sampling is without replacement, so no event is duplicated.
-n_per_window = counts_before.min()
+# n_per_window = counts_before.min()
+n_per_window = 50
 resampled = (
     data.groupby("window", observed=True, group_keys=False)
     .sample(n=n_per_window, random_state=RANDOM_STATE)
-    .sort_values("distance")
+    .sort_values("km")
     .reset_index(drop=True)
 )
 
