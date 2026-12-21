@@ -1,0 +1,20 @@
+distance_vs_rms_analysis.py
+要求
+cleansed_data.csvからkmのcolumを取り出して、変数distanceに格納してください
+cleansed_data.csvからrmsのcolumを取り出して、変数rmsに格納してください
+distanceを横軸、rmsを縦軸にしてグラフとしてプロットしてください
+
+結果
+グラフから、distanceが短いとサンプル数が多く、長いとサンプル数が少ないことがわかりました。
+
+resample_data.py
+要求
+how difficult is it to predict the arrival of earthquake?に答えるためには、
+サンプル数を揃える必要があると思います。
+windowサイズを10kmにして、サンプル数の偏りがあることをまずは数値で示してください。
+その後、すべてのwindowでサンプル数を揃えるため、resampleするべきだと思います。
+
+correlation.py
+上記のresampleデータから、相関係数を調べたい。
+散布図を作成して、そこに赤線で外挿したグラフを描画してください。
+グラフには、相関係数も入れてください。
