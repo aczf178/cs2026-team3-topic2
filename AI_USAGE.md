@@ -60,6 +60,7 @@ I manually checked or verified:
 - Magnitude and RMS outliers were identified using charts and descriptive statistics
 - All charts, labels, and trend calculations were visually inspected
 - Remaining horizontal, depth, and magnitude limitations were documented rather than silently ignored
+
 Midoli : to generate code, help me to understand/use git, and correct english in slides
 
 Xiaomin: to generate code for cleaning, analysis and charts, to understand the data and to correct english in slides
