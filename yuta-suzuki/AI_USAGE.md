@@ -1,24 +1,27 @@
 # AI Usage Log (yuta-suzuki)
 
-AI tool: Claude Code. Question: "How difficult is it to predict the arrival of an earthquake?"
+## Tools
+- Claude Code (Claude Opus 5.5)
 
-## `distance_vs_rms_analysis.py`
-- **Request:** Extract `km` → `distance` and `rms` → `rms` from `cleansed_data.csv`, then scatter-plot them.
-- **Result:** Many samples at short distances, few at long distances.
+## Tasks
+- **Code:** `distance_vs_rms_analysis.py`, `resample_data.py`, `correlation.py`
+- **Cleaning:** Count samples in 10 km windows and downsample them to equal sizes
+- **Charts:** Distance vs. RMS scatter plot, window counts, correlation with a fitted line
+- **Text:** Explained `.sample()` and helped write this log
 
-## `resample_data.py`
-- **Request:** Show the sample-size imbalance numerically with 10 km windows, then resample to equalize it.
-- **AI output:** Counted samples per window and downsampled each window without replacement (`random_state=42`).
-- **Result:** 30 windows (0–300 km), from 848 samples (`[0, 10)`) down to 59 (`[290, 300)`), a 14.4× imbalance.
-- **My decision:** Fixed 50 samples per window → 1,500 events.
-- **Follow-up:** Asked how `.sample()` works. The AI explained it is simple random sampling (shuffle, then take the first n).
+## One prompt
+> windowサイズを10kmにして、サンプル数の偏りがあることをまずは数値で示してください。その後、すべてのwindowでサンプル数を揃えるため、resampleするべきだと思います。
 
-## `correlation.py`
-- **Request:** Compute the correlation coefficient, plot a scatter with a red fitted line, and show r on the graph.
-- **AI output:** `np.corrcoef`, a linear fit with `np.polyfit`, and a comparison with the non-resampled data.
-- **Result:** r = 0.008 (resampled) and r = 0.040 (all data). Distance and RMS show almost no correlation.
+(Use 10 km windows and first show the sample-size imbalance in numbers. Then resample so that every window has the same size.)
 
-## How I checked the output
-- Ran every script and checked the numbers and figures myself.
-- Asked the AI to explain parts I did not understand.
-- Made my own choices (n = 50, line range 0–300 km).
+refer to draft_yuta-suzuki.txt
+
+## AI was wrong
+- The AI drew the fitted line out to 400 km, but the data only go up to 300 km. I saw the line run past the points in the plot and changed it to 0–300 km.
+- The AI saved the column under a different name (`distance` instead of `km`) and patched it with a workaround. I found this by reading the code and changed it back to `km`.
+
+## We checked
+- I ran every script and compared the numbers with the figures.
+- I checked the window counts: from 848 down to 59 before resampling, 50 in every window after.
+- I compared r for the resampled data (0.008) with r for all data (0.040). Both show almost no correlation.
+- I chose the settings myself: n = 50 and a 0–300 km range.
