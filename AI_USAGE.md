@@ -60,7 +60,25 @@ I manually checked or verified:
 - Magnitude and RMS outliers were identified using charts and descriptive statistics
 - All charts, labels, and trend calculations were visually inspected
 - Remaining horizontal, depth, and magnitude limitations were documented rather than silently ignored
-Midoli : to generate code, help me to understand/use git, and correct english in slides
+# AI Usage Log (Midoli)
+
+## Tool
+
+- **Chatbot/agent:** ChatGPT
+- **Version:** GPT-6
+- **Tasks:** Generating code, understanding and using Git, and correcting English in slides
+
+## One prompt
+
+- “Make a Scatter Plot with LOESS Smoothing that compares the evolution of RMS depending to the depth.”
+
+## AI was wrong
+
+- When I asked for help merging my Git branch, the AI misunderstood and suggested a rebase instead.
+
+## We checked
+
+- We checked the definition of RMS.
 
 # AI Usage Log (yuta-suzuki)
 
