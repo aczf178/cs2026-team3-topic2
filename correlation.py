@@ -4,11 +4,6 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from pathlib import Path
 
-# Folder of this script (outputs go here); shared data is in the repository root
-HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
-
-
 def plot_correlation(csv_file, label, output_file):
     """Scatter distance vs. rms and draw the extrapolated linear fit as a red line."""
     df = pd.read_csv(csv_file)
@@ -45,13 +40,13 @@ def plot_correlation(csv_file, label, output_file):
     ax.set_title(f"Distance vs. RMS residual, {label} (n = {len(data)}, r = {r:.3f})")
     ax.grid(True, alpha=0.3)
 
-    fig.savefig(HERE / output_file, dpi=300)
+    fig.savefig(output_file, dpi=300)
 
 
 # With resampling (same number of samples in every 10 km window)
-plot_correlation("data/resampled_data.csv", "resampled", "correlation.png")
+plot_correlation("data/resampled_data.csv", "resampled", "data/correlation.png")
 
 # Without resampling (all cleansed data)
-plot_correlation("data/cleansed_data.csv", "not resampled", "correlation_no_resample.png")
+plot_correlation("data/cleansed_data.csv", "not resampled", "data/correlation_no_resample.png")
 
 plt.show()
