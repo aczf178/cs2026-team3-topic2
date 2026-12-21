@@ -78,4 +78,4 @@ Run the notebook cells from top to bottom. Its optional cleaning cell does not s
 
 ## Limitations
 
-These are exploratory visual and correlation analyses, not evidence of causation. Several fields have missing values, and some groups (particularly larger earthquakes) have relatively few observations. Interpret trends with those limitations in mind.
+These are exploratory visual and correlation analyses, not evidence of causation. Several fields have missing values, and some groups (particularly larger earthquakes) have relatively few observations. Interpret trends with those limitations in mind. 
