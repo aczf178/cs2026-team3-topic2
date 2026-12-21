@@ -3,9 +3,6 @@ import pandas as pd
 import matplotlib.pyplot as plt
 from pathlib import Path
 
-# Folder of this script (outputs go here); shared data is in the repository root
-HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
 
 # Read in the cleansed data
 df = pd.read_csv("data/resampled_data.csv")
@@ -34,5 +31,5 @@ ax.set_title(f"Distance vs. RMS residual (n = {valid.sum()})")
 ax.grid(True, alpha=0.3)
 
 # Save the figure and show it
-fig.savefig(HERE / "distance_vs_rms.png", dpi=300)
+fig.savefig("data/distance_vs_rms.png", dpi=300)
 plt.show()
