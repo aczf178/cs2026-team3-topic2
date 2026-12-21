@@ -60,6 +60,9 @@ Comments:
 I can see from the mag column that the max is 9.1 which is higher than the 75th percentile.
 so I shall remove it from the analysis.
 Also rms has a max of 1.87, which is also a lot higher than th 75th percentile.
+I think AI has provided the wrong way to delog. maximum delog_mag value of approximately 
+1.26× 10, while the original magnitude maximum was only 9.1.
+I will just stick with the normal magnitude column
 '''
 #remove outliers
 df = df[df["mag"] <= 7.5] # inspecting the chart, it seems 7.5 is a good cutoff point
