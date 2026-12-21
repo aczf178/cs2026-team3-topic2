@@ -3,7 +3,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 
 ### Read in the cleansed data ###
-df = pd.read_csv("cleansed_data.csv")
+df = pd.read_csv("data/cleansed_data.csv")
 df.shape # (14868, 20) current data shape
 
 '''

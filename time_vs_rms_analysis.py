@@ -6,7 +6,7 @@ import matplotlib.dates as mdates
 import seaborn as sns
 
 # Read the dataset
-df = pd.read_csv("cleansed_data.csv")
+df = pd.read_csv("data/cleansed_data.csv")
 
 # Convert time to datetime
 df['time'] = pd.to_datetime(df['time'])

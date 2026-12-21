@@ -5,7 +5,7 @@ import cartopy.crs as ccrs
 import cartopy.feature as cfeature
 
 ### Read in the cleansed data ###
-df = pd.read_csv("cleansed_data.csv")
+df = pd.read_csv("data/cleansed_data.csv")
 
 '''
 Question: Does the earthquake's geographical location and station location influence the earthquake arrival time prediction?

@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 
 # Read the dataset
-df = pd.read_csv("cleansed_data.csv")
+df = pd.read_csv("data/cleansed_data.csv")
 
 # Remove rows with missing values
 df = df.dropna(subset=['depth', 'rms'])

@@ -6,7 +6,7 @@ Data Cleansing
 import pandas as pd
 
 ### Read the csv ###
-df = pd.read_csv("data.csv") #source from lecture note
+df = pd.read_csv("data/data.csv") #source from lecture note
 
 ### Check the data ###
 df.shape # (16792, 22)
@@ -214,4 +214,4 @@ meaning the true rupture location is estimated to be within 6.4 km of the report
 '''
 
 #Output the cleansed data to a new csv file for further analysis
-#df.to_csv("cleansed_data.csv", index=False)
+#df.to_csv("data/cleansed_data.csv", index=False)
