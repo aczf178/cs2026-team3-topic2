@@ -2,16 +2,15 @@
 Data Cleansing
 '''
 
-# Import python packages
+### Import python packages ###
 import pandas as pd
-import matplotlib.pyplot as plt
 
-# Read the csv
-df = pd.read_csv("data.csv") #from lecture note
+### Read the csv ###
+df = pd.read_csv("data.csv") #source from lecture note
 
-# Check the data, from lecture note
+### Check the data ###
 df.shape # (16792, 22)
-df.info() # data types
+df.info() # check data types
 '''
 <class 'pandas.DataFrame'>
 RangeIndex: 16792 entries, 0 to 16791
@@ -42,30 +41,40 @@ Data columns (total 22 columns):
  21  magSource        16792 non-null  str    
 dtypes: float64(12), str(10)
 '''
-#Before you trust a number, check the size, the types, the holes and the range.
-#Do universal cleansing before passed onto individual members
 
-#Remove non earthquake events, such as nuclear explosion
-#Remove columns that are not need for analysis
-#Change the time from UTC to JST
-#Check duplicates
-#Cleanse the place column
-#I will not remove any rows with missing values.
+'''
+Before you trust a number, check the size, the types, the holes and the range.
+Do universal cleansing before pass onto individual members
 
-#Remove non earthquake events
-#Used AI to keep earthquake events
+Plan:
+1. Remove non earthquake events, such as nuclear explosion - we are only interested
+in earthquakes.
+2. Remove columns that are not need for analysis - less columns would be less daunting
+3. Change the time from UTC to JST - so we are matching the japanese time
+4. Check duplicates - to avoid repeated data in analysis
+5. Cleanse the place column - separate the column, so can extract the country,
+then to filter for earthquake only happened in Japan for our analysis.
+6. Depth error - may try to fix the error in data
+7. Mag error - may try to fix the error in data
+8. Horizontal error - may try to fix the error in data
+'''
+
+### 1. Remove non earthquake events ###
+# Used AI to generate code
+# Find and inspect the non earthquake events
 df[df['type'] != 'earthquake']['type'] #5 nuclear explosions
 df = df[df['type'] == 'earthquake']
 df.shape #(16787, 22) reduced from 16792 to 16787
 
-#Remove columns that are not need for analysis
-#Columns such as status,locationSource,magSource,type, net
-#Can add back in if needed
+### 2. Remove columns that are not need for analysis ###
+# Used AI to generate code
+# Columns such as status,locationSource,magSource,type, net can be removed
+# Can add back in if needed
 df = df.drop(columns=['status','locationSource','magSource','type','net'])
 df.shape #(16787, 17) columns reduced from 22 to 17
 
-#Change the time from UTC to JST
-df['time'].head()
+### 3. Change the time from UTC to JST ###
+df['time'].head() # To check the current time format
 '''
 0    2000-01-03T18:01:26.370Z
 1    2000-01-06T08:33:43.810Z
@@ -84,10 +93,10 @@ df['time'] = pd.to_datetime(df['time'], utc=True).dt.tz_convert('Asia/Tokyo')
 4   2000-01-12 08:43:56.450+09:00
 Name: time, dtype: datetime64[us, Asia/Tokyo]
 '''
-#Spot check for time conversion, 2000-01-03T18:01:26.370Z is 2000-01-04 03:01:26.370+09:00 in JST, which is correct.
-#Also checked using AI
+# Spot check for time conversion, 2000-01-03T18:01:26.370Z is 2000-01-04 03:01:26.370+09:00 in JST, which is correct.
+# Also checked using AI
 
-#Do the same to updated time
+# Also convert the updated column to JST
 df['updated'].head()
 '''
 0    2014-11-07T01:09:16.899Z
@@ -107,22 +116,23 @@ df['updated'] = pd.to_datetime(df['updated'], utc=True).dt.tz_convert('Asia/Toky
 Name: updated, dtype: datetime64[us, Asia/Tokyo]
 '''
 
-#Used AI for duplication checks
-#Check duplicated rows
+### 4. Check duplicated rows ###
+# Used AI for duplication checks
 df.duplicated().sum() #0 duplicates
-#Check duplicated id
+# Check duplicated id
 df['id'].duplicated().sum() #0 duplicates
-#Therefore no duplicates found
+# Therefore no duplicates found
 
-#Cleanse the place column
-#Split the place columns into km, location, and country
-#Use km as the first separator, comma as the scond separator
-#If there is no km, km column will be NaN, if there is no country, country column will be NaN
-#Used AI to search for appropriate regex to split the place column into km, location, and country
-#AI used regex
+### 5. Cleanse the place column ###
+# Split the place columns into km, location, and country
+# Use km as the first separator, comma as the scond separator
+# If there is no km, km column will be NaN, if there is no country, country column will be NaN
+# Used AI to search for appropriate regex to split the place column into km, location, and country
+# AI used regex
 place_parts = df['place'].str.extract(
     r'^(?:(?P<km>\d+(?:\.\d+)?) km )?(?P<location>[^,]+)(?:, (?P<country>.*))?$'
 )
+# Convert the km column to number
 place_parts['km'] = pd.to_numeric(place_parts['km'])
 df[['km', 'location', 'country']] = place_parts
 
@@ -134,27 +144,28 @@ location                  Bonin Islands
 country                    Japan region
 place       Bonin Islands, Japan region
 '''
-#Remove the original place column
+# Remove the original place column
 df = df.drop(columns=['place'])
 
-#Check where earthquakes occurred by country, and how many earthquakes occurred in each country
+# Check where earthquakes occurred by country, and how many earthquakes occurred in each country
 # Used AI to find the appropriate code to count the number of earthquakes by country
 df['country'].value_counts()
 
-#Filter the data to only include earthquakes in Japan
-#Used AI, could be easier to filter the data to only include earthquakes in Japan, but this works, don't want to use regex for simple filtering
+# Filter the data to only include earthquakes in Japan
+# Used AI, could be easier to filter the data to only include the word "Japan", but this works, don't want to use regex for simple filtering
 # Regex can be used if this code is to be reused for future data cleansing, but for now, this works.
 df = df[df['country'].isin(['Japan', 'Japan region', 'Japan Earthquake'])]
-#Check data shape
+# Check data shape
 df.shape #(15494, 19) reduced from (16787, 17)
 
-#Remove the country column, since we only have earthquakes in Japan now
+# Remove the country column, since we only have earthquakes in Japan now
 df = df.drop(columns=['country'])
 
-# There are depth error and magnitude error columns
-# First problem is that unsure about the error is positive or negative
+### 6. Depth error ###
+# First, unsure about the error whether is positive or negative
 # And how big is the error
 # Now let's work out the percentage of error
+# Used AI for below codes
 df['depth_error_pct'] = (df['depthError'] / df['depth'] * 100).round(0)
 df['depth_error_pct'].describe()
 '''
@@ -169,33 +180,38 @@ max       7671.000000
 '''
 # Check the number of error percentage that is above 10%
 df['depth_error_pct'].gt(10).sum() #np.int64(8451)
-#There are 8451 rows with errors greater 10%, let's check the proportion
+# There are 8451 rows with errors greater 10%, let's check the proportion
 df['depth_error_pct'].gt(10).sum()/len(df)
-#np.float64(0.545436943332903), which is over 50% of the data has over 10% of depth error
-#So we can't simply remove it
+# np.float64(0.545436943332903), which is over 50% of the data has over 10% of depth error
+# So we can't simply remove it
 
-# Now what about 100% error percentage
+# Now what about 100% error percentage, because the 75th percentile is 24%.
 df['depth_error_pct'].gt(100).sum()/len(df) #np.float64(0.040015489867045305)
 # 4% of data has higher than 100% depth error
 # so we could remove these
 # add caveat so that we know the rest of depth data still consist errors
 
+# Now remove remove the rows that have over 100% depth error 
 df = df[df['depth_error_pct'].le(100) | df['depth_error_pct'].isna()]
 len(df) #14874 rows
 
-# Now do the same for magnitude error
+### 7. Magnitude error ###
+# Now do the same to magnitude error
 df['mag_error_pct'] = (df['magError'] / df['mag'] * 100).round(0)
 df['mag_error_pct'].describe()
 
-# As the error rate for magnitude is not too off, I will remove the mag error percentage greater than 10%
+# As the error rate for magnitude is not too far off, I will remove the mag error percentage greater than 10%
 df = df[df['mag_error_pct'].le(10) | df['mag_error_pct'].isna()]
 len(df) #14868 rows
 
+### 8. Horizontal error ###
 '''
+We also have horizontal errors, but given the time limitation we will caveat this
+in our analysis.
+
 The statistical uncertainty (± radius) of the epicenter calculation
 meaning the true rupture location is estimated to be within 6.4 km of the reported latitude and longitude.
 '''
 
 #Output the cleansed data to a new csv file for further analysis
-#Used AI
 #df.to_csv("cleansed_data.csv", index=False)
